@@ -1,0 +1,31 @@
+# One child, as recorded at the first genetics consultation. Copy to patients/<id>.yaml and fill in.
+# (The patients/ folder is git-ignored. Do not put names or other identifiers in these files.)
+#
+# scripts/06_recommend.py also accepts a GA4GH phenopacket JSON directly, e.g. one of the published
+# cases in data/raw/phenopacket_store/all_phenopackets.zip.
+
+patient_id: null
+sex: null                 # male | female | null
+age_months: null
+
+# true (default): the child was referred because of a developmental problem, so the developmental-clinic
+# prior applies. Set false only for a child seen for another reason.
+developmental_referral: true
+
+# Observed features as HPO term IDs (https://hpo.jax.org). Use the most specific term you are sure of.
+hpo_terms: []
+
+# Features that were looked for and are definitely absent (optional).
+excluded_hpo_terms: []
+
+family_history:
+  consanguinity: none     # none | second_cousins | first_cousins_once_removed | first_cousins |
+                          # double_first_cousins | uncle_niece | or the inbreeding coefficient F as a number
+  affected_sibling: false # a sibling has the same condition and the parents are unaffected
+  affected_parent: false  # a parent has the same condition
+
+# IDs (from the test menu) of tests already done with a negative / non-diagnostic result.
+prior_tests: []
+
+# Maximum that can be spent on this child, in the menu currency. Can also be given on the command line.
+budget: null

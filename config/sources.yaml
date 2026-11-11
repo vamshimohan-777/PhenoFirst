@@ -1,0 +1,90 @@
+# Real, openly licensed source datasets used by PhenoFirst.
+# Every URL below was checked on 2026-11-10 (HTTP 200 and expected file header).
+# Nothing here is generated: scripts/01_download_data.py only mirrors these files into data/raw/.
+
+user_agent: "PhenoFirst/0.1 (research pipeline; python-requests)"
+
+datasets:
+
+  hpo:
+    title: Human Phenotype Ontology and HPO annotations
+    licence: "See the HPO licence - https://hpo.jax.org/app/license"
+    files:
+      - url: https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/hp.obo
+        dest: hpo/hp.obo
+        min_bytes: 5000000
+      - url: https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/phenotype.hpoa
+        dest: hpo/phenotype.hpoa
+        min_bytes: 10000000
+      - url: https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/genes_to_disease.txt
+        dest: hpo/genes_to_disease.txt
+        min_bytes: 500000
+
+  g2p:
+    title: Gene2Phenotype developmental disorders panel (DDG2P)
+    licence: "EMBL-EBI terms of use - https://www.ebi.ac.uk/gene2phenotype/"
+    # The FTP site keeps one dated folder per monthly release (YYYY_MM_DD);
+    # the resolver picks the newest folder and fetches the listed panels from it.
+    resolver: g2p_latest
+    index_url: https://ftp.ebi.ac.uk/pub/databases/gene2phenotype/G2P_data_downloads/
+    panels: [DDG2P]
+    dest_dir: g2p
+    min_bytes: 100000
+
+  clingen:
+    title: ClinGen gene-disease validity and dosage sensitivity
+    licence: "See ClinGen terms of use - https://clinicalgenome.org/docs/terms-of-use/"
+    files:
+      - url: https://search.clinicalgenome.org/kb/gene-validity/download
+        dest: clingen/gene_validity.csv
+        min_bytes: 200000
+      - url: https://ftp.clinicalgenome.org/ClinGen_gene_curation_list_GRCh38.tsv
+        dest: clingen/ClinGen_gene_curation_list_GRCh38.tsv
+        min_bytes: 50000
+      - url: https://ftp.clinicalgenome.org/ClinGen_region_curation_list_GRCh38.tsv
+        dest: clingen/ClinGen_region_curation_list_GRCh38.tsv
+        min_bytes: 20000
+
+  clinvar:
+    title: ClinVar variant summary (all assemblies, tab-delimited)
+    licence: "Public domain (NCBI) - https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/"
+    files:
+      - url: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz
+        dest: clinvar/variant_summary.txt.gz
+        md5_url: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz.md5
+        min_bytes: 200000000
+
+  orphanet:
+    title: Orphadata (nomenclature and cross-references, genes, epidemiology, genetic-disease classification)
+    licence: "CC BY 4.0 (stated in each XML file header)"
+    files:
+      - url: https://www.orphadata.com/data/xml/en_product1.xml
+        dest: orphanet/en_product1.xml
+        min_bytes: 5000000
+      - url: https://www.orphadata.com/data/xml/en_product6.xml
+        dest: orphanet/en_product6.xml
+        min_bytes: 2000000
+      - url: https://www.orphadata.com/data/xml/en_product9_prev.xml
+        dest: orphanet/en_product9_prev.xml
+        min_bytes: 2000000
+      - url: https://www.orphadata.com/data/xml/en_product3_156.xml
+        dest: orphanet/en_product3_156.xml
+        min_bytes: 5000000
+
+  opentargets:
+    title: Open Targets Platform disease index (cross-ontology identifiers)
+    licence: "CC0 1.0 - https://platform-docs.opentargets.org/licence"
+    # Parquet part files are listed from the directory index and all of them are fetched.
+    resolver: http_dir
+    index_url: https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/latest/output/disease/
+    pattern: '\.parquet$'
+    dest_dir: opentargets/disease
+    min_bytes: 10000
+
+  phenopacket_store:
+    title: Phenopacket Store (GA4GH phenopackets of published, molecularly diagnosed cases)
+    licence: "See the repository LICENSE - https://github.com/monarch-initiative/phenopacket-store"
+    files:
+      - url: https://github.com/monarch-initiative/phenopacket-store/releases/latest/download/all_phenopackets.zip
+        dest: phenopacket_store/all_phenopackets.zip
+        min_bytes: 5000000

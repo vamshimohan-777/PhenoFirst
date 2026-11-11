@@ -1,0 +1,9 @@
+-r requirements.txt
+# mypy's compiled wheel is blocked by the same Application Control policy; build it as pure Python.
+--no-binary mypy
+ruff>=0.6
+mypy>=1.11
+pandas-stubs
+types-PyYAML
+types-requests
+types-tqdm

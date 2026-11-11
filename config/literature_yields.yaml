@@ -1,0 +1,74 @@
+# Published diagnostic-yield figures used to put PhenoFirst's yields on an absolute scale.
+#
+# Only figures quoted in the project brief are active. Each carries its provenance and a flag
+# recording whether it has been checked against the primary publication. Add further targets from
+# the four cost-effectiveness studies named in the brief (Scottish decision-tree analysis 2024,
+# Ontario Health HTA, US decision-tree study 2018, South African audit) by copying a block,
+# entering the published range and citation, and choosing a role.
+#
+# Roles
+#   fit_p_explained     fixes the one free scale parameter (probability that the child's condition is a
+#                       reportable disorder in the knowledge base)
+#   fit_trio_increment  fixes the proband-only interpretation factor
+#   holdout             NOT used for fitting; reported as external validation of the yield estimator
+
+reference_population:
+  description: Children referred with unexplained global developmental delay or intellectual disability
+  # clinic_prior  the average child referred for a developmental problem, with no individual phenotype:
+  #               prevalence x P(neurodevelopmental presentation | disorder)  (config/model.yaml, ascertainment)
+  # queries       run each HPO query below through the model and average the results
+  mode: clinic_prior
+  queries:
+    - ["HP:0001263"]      # Global developmental delay
+    - ["HP:0001249"]      # Intellectual disability
+  # Disorders that are recognised clinically and confirmed before a child would be labelled as having
+  # UNEXPLAINED delay, and so are absent from the published cohorts. This only defines the population
+  # the published figures refer to; it changes nothing for an individual patient.
+  exclude_disorders:
+    - id: "OMIM:190685"
+      name: Down syndrome
+      reason: "Recognised at birth and confirmed by karyotype; published yields for unexplained GDD/ID are quoted excluding Down syndrome and other recognisable chromosomal syndromes"
+      verified_against_primary_source: false
+
+# Generic assay definitions for the published figures (independent of any centre's menu).
+reference_assays:
+  exome_proband:
+    scope: {type: genome}
+    analysis: proband_only
+    detects: {snv_indel: 1.0}
+  exome_trio:
+    scope: {type: genome}
+    analysis: trio
+    detects: {snv_indel: 1.0}
+  cma:
+    scope: {type: genome}
+    analysis: not_applicable
+    detects:
+      aneuploidy: 1.0
+      cnv: {min_size_bp: 200000, sensitivity: 1.0}
+
+targets:
+  - id: exome_genome_yield
+    role: fit_p_explained
+    assay: exome_proband
+    range: [0.28, 0.43]
+    source: "Project brief: AAP/ACMG guidance, exome or genome sequencing yield 28-43% in unexplained GDD/ID"
+    verified_against_primary_source: false
+    enabled: true
+
+  - id: trio_increment
+    role: fit_trio_increment
+    assay: exome_trio
+    baseline_assay: exome_proband
+    range: [0.10, 0.15]            # absolute increase in yield of trio over proband-only testing
+    source: "Project brief: trio testing adds a further 10-15%"
+    verified_against_primary_source: false
+    enabled: true
+
+  - id: microarray_yield
+    role: holdout
+    assay: cma
+    range: [0.15, 0.20]
+    source: "Project brief: chromosomal microarray yield roughly 15-20%"
+    verified_against_primary_source: false
+    enabled: true

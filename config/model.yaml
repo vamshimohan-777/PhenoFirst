@@ -1,0 +1,141 @@
+# PhenoFirst model settings.
+#
+# Everything in this file is a MODELLING CHOICE, not data. Each choice is stated here so that it can be
+# audited, varied in sensitivity analyses and reported in the paper. Data come only from data/raw/.
+
+phenotype:
+  root_term: "HP:0000118"            # Phenotypic abnormality; never used as evidence
+  # HPO frequency terms -> midpoint of the range in the term definition.
+  frequency_term_midpoints:
+    "HP:0040280": 1.0                # Obligate (100%)
+    "HP:0040281": 0.895              # Very frequent (80-99%)
+    "HP:0040282": 0.545              # Frequent (30-79%)
+    "HP:0040283": 0.17               # Occasional (5-29%)
+    "HP:0040284": 0.025              # Very rare (1-4%)
+    "HP:0040285": 0.0                # Excluded (0%)
+  default_annotation_frequency: 0.5  # used when an annotation carries no frequency at all
+  min_frequency: 0.01                # floor for annotated frequencies > 0
+  # Likelihood-ratio engine. These three are replaced by data-driven values once
+  # scripts/03_tune_likelihood.py has been run on real published cases.
+  unmatched_lr: 0.05                 # LR for a patient feature the disease does not explain at all
+  excluded_lr_floor: 0.05            # lowest LR for a feature recorded as absent that the disease usually has
+  evidence_temperature: 0.5          # exponent on the product of LRs (HPO terms are not independent)
+  use_excluded_terms: true           # use explicitly absent features when the patient record has them
+
+prior:
+  # Orphanet point-prevalence classes -> cases per 100 000 (interval midpoint; open classes use the bound).
+  prevalence_class_per_100k:
+    ">1/1000": 100.0
+    "6-9/10000": 75.0
+    "1-5/10000": 30.0
+    "1-9/100000": 5.0
+    "1-9/1000000": 0.5
+    "<1/1000000": 0.05
+  default_prevalence_per_100k: 0.05  # disorders with no usable Orphanet prevalence record
+  # Which Orphanet prevalence records stand in for the prior. Geography is decided first:
+  #   1. the geographies below, in order of preference;
+  #   2. for disorders with none of those: national records from other countries, median across countries;
+  #   3. never: records for an excluded geography. "Specific population" holds founder-group figures
+  #      (e.g. Amish, Hutterite) that are orders of magnitude above the general value.
+  # A centre can put its own country first (the label must match Orphanet's, e.g. "India", "Japan").
+  geography_preference:
+    - Worldwide
+    - Europe
+  other_geographies: median          # median | ignore
+  excluded_geographies:
+    - Specific population
+  # Within the chosen geography, the first available type wins; several records of that type -> median.
+  # "Annual incidence" is deliberately absent: an incidence class is not a prevalence class.
+  prevalence_type_preference:
+    - Prevalence at birth
+    - Point prevalence
+    - Lifetime Prevalence
+  # The tool is for young children: disorders annotated with adult onset only are down-weighted.
+  assume_paediatric_when_age_missing: true
+  paediatric_age_limit_months: 216
+  adult_onset_multiplier: 0.0
+
+ascertainment:
+  # PhenoFirst is used in a developmental clinic: every child is there BECAUSE of a neurodevelopmental
+  # problem. The clinic prior is therefore  prevalence x P(neurodevelopmental abnormality | disorder),
+  # the second factor being the disorder's annotated frequency of the root term below (or of any more
+  # specific term). Developmental terms in the child's record are then scored relative to other
+  # developmental disorders, so the referral reason is not counted twice.
+  # Set a patient's developmental_referral to false to switch this off for that patient.
+  enabled: true
+  root_term: "HP:0012759"            # Neurodevelopmental abnormality
+  # P(neurodevelopmental presentation) for a disorder with NO such annotation: the child has that
+  # disorder and a developmental problem from another cause, or HPO simply lacks the annotation.
+  # 0.02 is the middle of the commonly quoted 1-3% population prevalence of global developmental
+  # delay - a literature value to verify, like those in config/literature_yields.yaml.
+  incidental_probability: 0.02
+
+gene_disease:
+  hpo_association_types: [MENDELIAN]                           # genes_to_disease.txt (OMIM rows)
+  orphanet_causal_prefix: "Disease-causing germline mutation(s)" # en_product6.xml (ORPHA rows)
+  orphanet_marker_types: ["Role in the phenotype of"]
+  orphanet_chromosomal_root: "68335"                           # "Rare chromosomal anomaly"
+
+validity:
+  # Probability that a causal variant in the gene is reportable as a diagnosis, by curated validity.
+  # Default follows the ACMG technical standard for diagnostic gene panels: moderate evidence or
+  # better is reportable, limited or worse is not. "uncurated" = in OMIM/Orphanet as causal but
+  # reviewed by neither ClinGen nor Gene2Phenotype.
+  weights:
+    definitive: 1.0
+    strong: 1.0
+    moderate: 1.0
+    limited: 0.0
+    disputed: 0.0
+    refuted: 0.0
+    no_known: 0.0
+    uncurated: 1.0
+
+clinvar:
+  assembly: GRCh38
+  exclude_review_status:
+    - no assertion criteria provided
+    - no classification provided
+    - no assertion provided
+    - no classification for the single variant
+    - no classifications from unflagged records
+  weight_by_submitters: true         # a variant seen by many labs counts more than a private one
+  small_variant_max_bp: 50           # shorter than this = sequence-level variant
+  min_records_disease_specific: 5    # need this many records to trust a gene-in-disease spectrum
+  shrinkage_pseudocount: 5           # empirical-Bayes shrinkage towards the parent spectrum
+  dosage_scores_accepted: [3]        # ClinGen dosage score needed to credit a multi-gene CNV to a gene
+  min_share: 0.0001                  # spectrum components below this are dropped
+  cnv_size_bin_edges_bp: [50, 500, 5000, 20000, 50000, 100000, 200000, 500000, 1000000, 3000000, 5000000, 10000000]
+
+family_history:
+  # Coefficient of inbreeding F of the child for common parental relationships (textbook values).
+  inbreeding_coefficients:
+    none: 0.0
+    second_cousins: 0.015625
+    first_cousins_once_removed: 0.03125
+    first_cousins: 0.0625
+    double_first_cousins: 0.125
+    uncle_niece: 0.125
+  # Relative likelihood of "another affected sibling, parents unaffected" by inheritance mode.
+  # AR and XL are Mendelian recurrence risks; AD/CHR is the usual ~1% quoted for apparently de novo events.
+  sibling_recurrence: {AR: 0.25, XL: 0.25, MT: 0.25, AD: 0.01, CHR: 0.01, UNKNOWN: 0.13}
+  # Relative likelihood of "a parent is affected by the same condition". AR is computed as 2q.
+  parent_affected: {AD: 1.0, XL: 1.0, MT: 1.0, CHR: 0.01, UNKNOWN: 0.5}
+
+optimiser:
+  max_exact_tests: 14                # exact search covers every subset and order of up to this many tests
+  min_step_yield: 0.001              # steps adding less than 0.1 percentage points are not recommended
+  top_conditions_per_step: 8
+  top_differential: 15
+
+baselines:
+  # Fixed strategies evaluated under the same budget. Each list names test categories in order;
+  # remaining tests follow by ascending cost. A test that does not fit the remaining budget is skipped.
+  exome_first: [exome, cma]
+  microarray_first: [cma, exome]
+  cheapest_first: []
+
+validation:
+  dd_root_terms: ["HP:0012759"]      # Neurodevelopmental abnormality: defines the developmental subset
+  bootstrap_replicates: 1000
+  seed: 1

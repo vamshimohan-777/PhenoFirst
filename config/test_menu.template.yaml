@@ -1,0 +1,153 @@
+# PhenoFirst test menu - TEMPLATE.
+#
+#   1. Copy this file to config/test_menu.yaml (that copy is git-ignored).
+#   2. For every test your centre can actually order, set  available: true  and enter the REAL price
+#      the family or the centre pays, in one currency. Record where and when the price was obtained.
+#   3. Delete or leave  available: false  for everything else.
+#
+# PhenoFirst refuses to run with a missing price: a recommendation built on invented costs is worthless.
+#
+# "detects" is the assay's analytical reach, per variant class, on a 0-1 scale. The values below are
+# NOMINAL (1.0 = this class is detectable in principle by this assay design). They are placeholders for
+# your laboratory's validated sensitivities and should be replaced with them.
+#
+# Variant classes:
+#   snv_indel         single-nucleotide variants and indels shorter than 50 bp
+#   cnv               deletions/duplications >= 50 bp; detected when size >= min_size_bp
+#   aneuploidy        numerical and cytogenetically visible unbalanced chromosome abnormalities
+#   repeat_expansion  pathogenic tandem-repeat expansions (e.g. FMR1 CGG)
+#   upd_imprinting    uniparental disomy and imprinting-centre defects
+#   mtdna             variants in the mitochondrial genome
+#   sv_other          inversions, translocations and complex rearrangements recorded in ClinVar
+#   any_mechanism     the test reads out the disease itself (e.g. an enzyme assay), whatever the variant
+#
+# scope.type:  genome  (every locus)   |   genes  (listed genes and/or cytobands only)   |   g2p_dd
+#              (the Gene2Phenotype developmental-disorder gene list as downloaded)
+# analysis:    trio | proband_only | not_applicable   (proband-only sequencing is scaled by the
+#              calibrated trio increment, see scripts/04_calibrate_yields.py)
+
+centre:
+  name: null            # e.g. the hospital / department
+  city: null
+  price_source: null    # e.g. "hospital tariff sheet", "quotation from <laboratory>"
+  price_date: null      # YYYY-MM-DD
+currency: null          # e.g. INR
+
+tests:
+
+  - id: karyotype
+    name: G-banded karyotype
+    category: karyotype
+    available: false
+    cost: null
+    scope: {type: genome}
+    analysis: not_applicable
+    detects:
+      aneuploidy: 1.0
+      cnv: {min_size_bp: 10000000, sensitivity: 1.0}     # banding resolution is roughly 5-10 Mb
+
+  - id: cma
+    name: Chromosomal microarray
+    category: cma
+    available: false
+    cost: null
+    scope: {type: genome}
+    analysis: not_applicable
+    detects:
+      aneuploidy: 1.0
+      cnv: {min_size_bp: 200000, sensitivity: 1.0}       # set to your platform's reporting threshold
+
+  - id: fmr1_pcr
+    name: FMR1 CGG repeat analysis (PCR / triplet-primed PCR)
+    category: targeted
+    available: false
+    cost: null
+    scope: {type: genes, genes: [FMR1]}
+    analysis: not_applicable
+    detects:
+      repeat_expansion: 1.0
+
+  - id: ms_mlpa_15q11
+    name: Methylation-specific MLPA, 15q11-q13 (Prader-Willi / Angelman)
+    category: targeted
+    available: false
+    cost: null
+    scope: {type: genes, genes: [SNRPN, UBE3A, NDN], cytobands: ["15q11"]}
+    analysis: not_applicable
+    detects:
+      upd_imprinting: 1.0
+      cnv: {min_size_bp: 1000000, sensitivity: 1.0}
+
+  - id: mlpa_microdeletion
+    name: MLPA microdeletion-syndrome kit
+    category: targeted
+    available: false
+    cost: null
+    # Fill cytobands (and/or genes) from the product description of the exact kit your laboratory uses.
+    scope: {type: genes, genes: [], cytobands: []}
+    analysis: not_applicable
+    detects:
+      cnv: {min_size_bp: 50000, sensitivity: 1.0}
+
+  - id: gene_panel
+    name: Targeted NGS gene panel
+    category: panel
+    available: false
+    cost: null
+    # One HGNC symbol per line, taken from the laboratory's own panel content list.
+    scope: {type: genes, genes_file: config/panels/gene_panel.txt}
+    analysis: proband_only
+    detects:
+      snv_indel: 1.0
+
+  - id: exome_proband
+    name: Exome sequencing, proband only
+    category: exome
+    available: false
+    cost: null
+    scope: {type: genome}
+    analysis: proband_only
+    excludes: [exome_trio]
+    detects:
+      snv_indel: 1.0
+      # Add a cnv block only if the laboratory validates and reports exome CNV calls, e.g.
+      # cnv: {min_size_bp: 5000, sensitivity: 0.5}
+      # Add mtdna only if the capture kit and pipeline cover the mitochondrial genome.
+
+  - id: exome_trio
+    name: Exome sequencing, trio
+    category: exome
+    available: false
+    cost: null
+    scope: {type: genome}
+    analysis: trio
+    excludes: [exome_proband]
+    detects:
+      snv_indel: 1.0
+
+  - id: genome_trio
+    name: Genome sequencing, trio
+    category: genome
+    available: false
+    cost: null
+    scope: {type: genome}
+    analysis: trio
+    excludes: [exome_proband, exome_trio]
+    detects:
+      snv_indel: 1.0
+      cnv: {min_size_bp: 50, sensitivity: 1.0}
+      aneuploidy: 1.0
+      mtdna: 1.0
+      sv_other: 1.0
+
+  - id: metabolic_screen
+    name: Biochemical metabolic screen (e.g. tandem mass spectrometry)
+    category: biochemical
+    available: false
+    cost: null
+    # One HGNC symbol per line: the genes whose disorders this screen identifies, taken from the
+    # laboratory's list of screened conditions.
+    scope: {type: genes, genes_file: config/panels/metabolic_screen_genes.txt}
+    analysis: not_applicable
+    detects:
+      any_mechanism: 1.0

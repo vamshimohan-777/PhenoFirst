@@ -1,0 +1,50 @@
+# Disease mechanisms that cannot be read off ClinVar variant counts.
+#
+# ClinVar counts distinct submitted variants, so disorders caused almost entirely by ONE recurrent
+# repeat expansion or by imprinting defects look like ordinary sequence-variant disorders there.
+# For those loci the mechanism mix is taken from the clinical literature instead.
+#
+# PROVENANCE WARNING: the shares below were entered from the GeneReviews chapter named in each entry
+# and have NOT yet been re-checked against the current chapter (verified: false). The knowledge-base
+# build logs a warning for every unverified entry. Check each one and set verified: true.
+#
+# An entry applies to every knowledge-base disorder whose identifiers include one of disease_ids.
+# Shares are renormalised to 1. Classes are those listed in config/test_menu.template.yaml, plus
+# "undetectable" (no molecular cause identifiable by any current test).
+# methylation_visible: true marks a deletion that a methylation-specific assay also detects.
+
+overrides:
+
+  - name: Fragile X syndrome
+    disease_ids: ["OMIM:300624", "ORPHA:908"]
+    source: "GeneReviews, FMR1 Disorders: more than 99% of affected individuals have a CGG-repeat full mutation"
+    verified: false
+    atoms:
+      - {class: repeat_expansion, share: 0.99}
+      - {class: snv_indel, share: 0.01}
+
+  - name: Prader-Willi syndrome
+    disease_ids: ["OMIM:176270", "ORPHA:739"]
+    source: "GeneReviews, Prader-Willi Syndrome: paternal 15q11.2-q13 deletion 65-75%, maternal UPD15 20-30%, imprinting defect about 2.5%"
+    verified: false
+    atoms:
+      - {class: cnv, size_bp: 5000000, share: 0.70, methylation_visible: true}
+      - {class: upd_imprinting, share: 0.275}
+      - {class: upd_imprinting, share: 0.025}
+
+  - name: Angelman syndrome
+    disease_ids: ["OMIM:105830", "ORPHA:72"]
+    source: "GeneReviews, Angelman Syndrome: maternal 15q11.2-q13 deletion 65-75%, paternal UPD15 3-7%, imprinting defect about 3%, UBE3A pathogenic variant about 11%, no identifiable cause about 10%"
+    verified: false
+    atoms:
+      - {class: cnv, size_bp: 5000000, share: 0.70, methylation_visible: true}
+      - {class: upd_imprinting, share: 0.08}
+      - {class: snv_indel, share: 0.11}
+      - {class: undetectable, share: 0.11}
+
+  - name: Myotonic dystrophy type 1 (including the congenital form)
+    disease_ids: ["OMIM:160900", "ORPHA:273"]
+    source: "GeneReviews, Myotonic Dystrophy Type 1: caused by CTG-repeat expansion in DMPK"
+    verified: false
+    atoms:
+      - {class: repeat_expansion, share: 1.0}

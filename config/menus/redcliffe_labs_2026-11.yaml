@@ -1,0 +1,59 @@
+# REAL PUBLISHED PRICES - Redcliffe Labs (commercial laboratory, India), prices listed on its website.
+#
+# Source pages, each read on 2026-11-10; the price used is the selling ("offer") price shown, not the
+# struck-through list price:
+#   Chromosomal Microarray CMA-750K   Rs 16,000 (list price 40,000)   https://redcliffelabs.com/chromosomal-microarray-750k2
+#   Whole Exome Sequencing (WES)      Rs 19,999 (list price 77,000)   https://redcliffelabs.com/whole-exome-sequencing
+#   WES - TRIOS (child + parents)     Rs 49,999 (list price 70,000)   https://redcliffelabs.com/whole-exome-sequencing-wes-trios2
+# Online offer prices change and can differ by city; re-read the pages before relying on them.
+#
+# What is NOT from the pages (assumptions, to be replaced by the laboratory's own figures):
+#   - every "detects" value is NOMINAL (1.0 = this class is detectable in principle by this assay design);
+#   - the microarray reporting threshold of 200 kb is the template default; the page gives no threshold;
+#   - the exome pages do not mention copy-number or mitochondrial calling, so neither is credited.
+# No standalone karyotype, Fragile X or methylation test price was found on the site, so they are absent.
+#
+# This is a published price list of one laboratory, used to run the pipeline on real prices. It is not
+# your centre's menu: copy config/test_menu.template.yaml to config/test_menu.yaml for that.
+
+centre:
+  name: Redcliffe Labs (online listed prices)
+  city: India (Delhi listing)
+  price_source: "redcliffelabs.com test pages for CMA-750K, WES and WES-TRIOS, selling prices as displayed"
+  price_date: "2026-11-10"
+currency: INR
+
+tests:
+
+  - id: cma_750k
+    name: Chromosomal microarray, CMA-750K
+    category: cma
+    available: true
+    cost: 16000
+    scope: {type: genome}
+    analysis: not_applicable
+    detects:
+      aneuploidy: 1.0
+      cnv: {min_size_bp: 200000, sensitivity: 1.0}
+
+  - id: exome_proband
+    name: Whole exome sequencing (one sample)
+    category: exome
+    available: true
+    cost: 19999
+    scope: {type: genome}
+    analysis: proband_only
+    excludes: [exome_trio]
+    detects:
+      snv_indel: 1.0
+
+  - id: exome_trio
+    name: Whole exome sequencing, trio (child and both parents)
+    category: exome
+    available: true
+    cost: 49999
+    scope: {type: genome}
+    analysis: trio
+    excludes: [exome_proband]
+    detects:
+      snv_indel: 1.0

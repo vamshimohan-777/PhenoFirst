@@ -1,0 +1,128 @@
+# REAL PUBLISHED PRICES - CSIR-Centre for Cellular and Molecular Biology (CCMB), Hyderabad.
+#
+# Source: CCMB Molecular Diagnostics test charges, list dated 11-02-2026 ("updated"), 71 tests
+#   https://ccmb.res.in/wp-content/uploads/2026/05/md_test_charges_11_02_2026_updated.pdf
+#   retrieved 2026-11-10. Prices are the "PRICE (In rupees)" column, copied as printed. The list does
+#   not say whether GST is included. list_code / list_name are the rows the price was taken from.
+#
+# What is NOT from the list (assumptions, to be replaced by the laboratory's own figures):
+#   - every "detects" value is NOMINAL (1.0 = this class is detectable in principle by this assay design);
+#   - the loci of the microdeletion MLPA are mapped from the syndrome names printed in the list; the
+#     list does not publish the kit's probe content;
+#   - the list has no karyotype and no chromosomal microarray, so those tests are absent here.
+#
+# This is a published price list of one centre, used to run the pipeline on real prices. It is not
+# your centre's menu: copy config/test_menu.template.yaml to config/test_menu.yaml for that.
+
+centre:
+  name: CSIR-CCMB Molecular Diagnostics
+  city: Hyderabad
+  price_source: "CCMB molecular diagnostics test charges dated 11-02-2026, https://ccmb.res.in/wp-content/uploads/2026/05/md_test_charges_11_02_2026_updated.pdf"
+  price_date: "2026-02-11"
+currency: INR
+
+tests:
+
+  - id: dm1_tp_pcr
+    name: Myotonic dystrophy type 1, TP-PCR
+    list_code: MD 015
+    list_name: "MYOTONIC DYSTROPHY TYPE 1 (MD-1) -Mutation Analysis"
+    category: targeted
+    available: true
+    cost: 2500
+    scope: {type: genes, genes: [DMPK]}
+    analysis: not_applicable
+    detects:
+      repeat_expansion: 1.0
+
+  - id: mlpa_microdeletion
+    name: Microdeletion / microduplication syndromes, MLPA
+    list_code: MD 029
+    list_name: "MICRODELETIONS/MICRODUPLICATIONS SYNDROMES-Mutation Analysis"
+    category: targeted
+    available: true
+    cost: 4000
+    # Syndromes printed in the list -> locus (and the gene whose loss defines it, for syndromes the
+    # knowledge base only places on a chromosome arm):
+    #   1p36 deletion; 2p16.1-p15 microdeletion; 2q23.1 microdeletion/duplication (MBD5); Glass (SATB2, 2q33);
+    #   3q29 microdeletion/duplication; Wolf-Hirschhorn (4p16, NSD2/LETM1); Cri-du-chat (5p15, CTNND2/TERT);
+    #   Sotos (5q35, NSD1); Williams-Beuren and its duplication (7q11, ELN); Langer-Giedion (8q24, TRPS1/EXT1);
+    #   9q22.3 microdeletion (PTCH1); DiGeorge syndrome-2 (10p14); Prader-Willi / Angelman (15q11, SNRPN/UBE3A);
+    #   Witteveen-Kolk (15q24, SIN3A); Rubinstein-Taybi (16p13, CREBBP); Miller-Dieker (17p13, PAFAH1B1/YWHAE);
+    #   Smith-Magenis / Potocki-Lupski (17p11, RAI1); NF1 microdeletion (17q11, NF1); Koolen-de Vries and
+    #   17q21.31 microduplication (17q21, KANSL1); DiGeorge, 22q11.2 microduplication, distal 22q11.2 deletion
+    #   (22q11, TBX1); Phelan-McDermid (22q13, SHANK3); MECP2 duplication (Xq28, MECP2).
+    scope:
+      type: genes
+      genes: [MBD5, SATB2, NSD2, LETM1, CTNND2, TERT, NSD1, ELN, TRPS1, EXT1, PTCH1, SNRPN, UBE3A, SIN3A, CREBBP,
+              PAFAH1B1, YWHAE, RAI1, NF1, KANSL1, TBX1, SHANK3, MECP2]
+      cytobands: ["1p36", "2p16", "2p15", "2q23", "2q33", "3q29", "4p16", "5p15", "5q35", "7q11", "8q24", "9q22",
+                  "10p14", "15q11", "15q24", "16p13", "17p13", "17p11", "17q11", "17q21", "22q11", "22q13", "Xq28"]
+    analysis: not_applicable
+    detects:
+      cnv: {min_size_bp: 50000, sensitivity: 1.0}
+
+  - id: fmr1_tp_pcr
+    name: Fragile X syndrome, TP-PCR
+    list_code: MD 028
+    list_name: "FRAGILE X SYNDROME (FRX/FXS)- Mutation Analysis/Carrier Screening"
+    category: targeted
+    available: true
+    cost: 6000
+    scope: {type: genes, genes: [FMR1]}
+    analysis: not_applicable
+    detects:
+      repeat_expansion: 1.0
+
+  - id: ms_mlpa_as_pws
+    name: Angelman / Prader-Willi syndrome, MS-MLPA
+    list_code: MD 030
+    list_name: "ANGELMAN / PRADER-WILLI SYNDROME (AS/PWS)"
+    category: targeted
+    available: true
+    cost: 7000
+    scope: {type: genes, genes: [SNRPN, UBE3A, NDN], cytobands: ["15q11"]}
+    analysis: not_applicable
+    detects:
+      upd_imprinting: 1.0
+      cnv: {min_size_bp: 1000000, sensitivity: 1.0}
+
+  - id: mito_genome
+    name: Mitochondrial genome sequencing
+    list_code: MD 043
+    list_name: "MITOCHONDRIAL GENOME SEQUENCING"
+    category: targeted
+    available: true
+    cost: 7500
+    scope: {type: genome}
+    analysis: not_applicable
+    detects:
+      mtdna: 1.0
+
+  - id: exome_proband
+    name: Whole exome sequencing with analysis (one sample)
+    list_code: MD 065
+    list_name: "WHOLE EXOME SEQUENCING (WES) -Analysis"
+    category: exome
+    available: true
+    cost: 15000
+    scope: {type: genome}
+    analysis: proband_only
+    detects:
+      snv_indel: 1.0
+
+  - id: genome_proband
+    name: Whole genome sequencing with analysis (one sample)
+    list_code: MD 067
+    list_name: "WHOLE GENOME SEQUENCING (WGS) - Analysis"
+    category: genome
+    available: true
+    cost: 75000
+    scope: {type: genome}
+    analysis: proband_only
+    detects:
+      snv_indel: 1.0
+      cnv: {min_size_bp: 50, sensitivity: 1.0}
+      aneuploidy: 1.0
+      mtdna: 1.0
+      sv_other: 1.0

@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+
+# Downloaded source datasets and everything derived from them
+data/
+results/
+
+# The centre's real price list and real patients never go into git
+config/test_menu.yaml
+config/panels/
+patients/
